@@ -45,55 +45,33 @@ class _RgisterView extends StatelessWidget {
   }
 }
 
-class _RegisterForm extends StatefulWidget {
+class _RegisterForm extends StatelessWidget {
   const _RegisterForm();
 
   @override
-  State<_RegisterForm> createState() => _RegisterFormState();
-}
-
-class _RegisterFormState extends State<_RegisterForm> {
-  final _formKey = GlobalKey<FormState>();
-
-  @override
   Widget build(BuildContext context) {
-    final registerCubit = context.read<RegisterCubit>();
+    final registerCubit = context.watch<RegisterCubit>();
+    final username = registerCubit.state.username;
+    final email = registerCubit.state.email;
+    final password = registerCubit.state.password;
 
     return Form(
-      key: _formKey,
+      // autovalidateMode: .onUserInteraction,
       child: Column(
         children: [
           CustomTextFormField(
             label: 'Nombre de usuario',
             prefixIcon: Icons.person,
             onChanged: registerCubit.userNameChanged,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Por favor, ingresa un nombre de usuario';
-              }
-              if (value.trim().length < 3) {
-                return 'El nombre de usuario debe tener al menos 3 caracteres';
-              }
-              return null;
-            },
+            errorMessage: username.errorMessage,
           ),
+
           const SizedBox(height: 10),
           CustomTextFormField(
             label: 'Correo electrónico',
             prefixIcon: Icons.email,
             onChanged: registerCubit.emailChanged,
-            validator: (value) {
-              RegExp regex = RegExp(
-                r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
-              );
-              if (value == null || value.trim().isEmpty) {
-                return 'Por favor, ingresa un correo electrónico';
-              }
-              if (!regex.hasMatch(value)) {
-                return 'Por favor, ingresa un correo electrónico válido';
-              }
-              return null;
-            },
+            errorMessage: email.errorMessage,
           ),
           const SizedBox(height: 10),
           CustomTextFormField(
@@ -101,22 +79,11 @@ class _RegisterFormState extends State<_RegisterForm> {
             prefixIcon: Icons.lock,
             obscureText: true,
             onChanged: registerCubit.passwordChanged,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Por favor, ingresa una contraseña';
-              }
-              if (value.trim().length < 6) {
-                return 'La contraseña debe tener al menos 6 caracteres';
-              }
-              return null;
-            },
+            errorMessage: password.errorMessage,
           ),
           const SizedBox(height: 10),
           FilledButton.tonalIcon(
             onPressed: () {
-              print('onPressed');
-              if (!_formKey.currentState!.validate()) return;
-
               registerCubit.onSubmit();
             },
             icon: const Icon(Icons.save),

@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:formz/formz.dart';
+
+import '../../../infrastructure/inputs/inputs.dart';
 
 part 'register_state.dart';
 
@@ -7,20 +10,47 @@ class RegisterCubit extends Cubit<RegisterFormState> {
   RegisterCubit() : super(const RegisterFormState());
 
   void onSubmit() {
-    // emit(state.copyWith(fromStatus: FormStatus.validating));
+    emit(
+      state.copyWith(
+        fromStatus: FormStatus.validating,
+        username: UsernameInput.dirty(value: state.username.value),
+        password: PasswordInput.dirty(value: state.password.value),
+        email: EmailInput.dirty(value: state.email.value),
+        isValid: Formz.validate([state.username, state.password]),
+      ),
+    );
     print('Submit: $state');
   }
 
-  void userNameChanged(String userName) {
-    emit(state.copyWith(username: userName));
+  void userNameChanged(String value) {
+    final username = UsernameInput.dirty(value: value);
+    emit(
+      state.copyWith(
+        username: username,
+        isValid: Formz.validate([username, state.password, state.email]),
+      ),
+    );
   }
 
-  void emailChanged(String email) {
-    emit(state.copyWith(email: email));
+  void emailChanged(String value) {
+    final email = EmailInput.dirty(value: value);
+    emit(
+      state.copyWith(
+        email: email,
+        isValid: Formz.validate([email, state.password, state.username]),
+      ),
+    );
   }
 
-  void passwordChanged(String password) {
-    emit(state.copyWith(password: password));
+  void passwordChanged(String value) {
+    final password = PasswordInput.dirty(value: value);
+
+    emit(
+      state.copyWith(
+        password: password,
+        isValid: Formz.validate([password, state.username, state.email]),
+      ),
+    );
   }
 
   void validateForm() {

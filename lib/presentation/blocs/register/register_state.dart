@@ -4,25 +4,29 @@ enum FormStatus { invalid, valid, validating, posting }
 
 class RegisterFormState extends Equatable {
   final FormStatus fromStatus;
-  final String username;
-  final String email;
-  final String password;
+  final bool isValid;
+  final UsernameInput username;
+  final EmailInput email;
+  final PasswordInput password;
 
   const RegisterFormState({
     this.fromStatus = FormStatus.invalid,
-    this.username = '',
-    this.email = '',
-    this.password = '',
+    this.isValid = false,
+    this.username = const UsernameInput.pure(),
+    this.email = const EmailInput.pure(),
+    this.password = const PasswordInput.pure(),
   });
 
   RegisterFormState copyWith({
     FormStatus? fromStatus,
-    String? username,
-    String? email,
-    String? password,
+    bool? isValid,
+    UsernameInput? username,
+    EmailInput? email,
+    PasswordInput? password,
   }) {
     return RegisterFormState(
       fromStatus: fromStatus ?? this.fromStatus,
+      isValid: isValid ?? this.isValid,
       username: username ?? this.username,
       email: email ?? this.email,
       password: password ?? this.password,
@@ -30,5 +34,5 @@ class RegisterFormState extends Equatable {
   }
 
   @override
-  List<Object> get props => [fromStatus, username, email, password];
+  List<Object> get props => [fromStatus, isValid, username, email, password];
 }
